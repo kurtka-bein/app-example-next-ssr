@@ -2,26 +2,44 @@
 
 // SSR - рендеринг при каждом запросе
 async function getSSRData() {
-  const res = await fetch('https://api.github.com/repos/facebook/react', {
-    cache: 'no-store' // Force SSR
-  });
-  return res.json();
+  try {
+    const res = await fetch('https://api.github.com/repos/facebook/react', {
+      cache: 'no-store', // Force SSR
+      headers: { 'User-Agent': 'Next.js SSR Example' }
+    });
+    if (!res.ok) return { name: 'react', stargazers_count: 220000, updated_at: new Date().toISOString(), _isMock: true };
+    return res.json();
+  } catch {
+    return { name: 'react', stargazers_count: 220000, updated_at: new Date().toISOString(), _isMock: true };
+  }
 }
 
 // SSG/ISR - рендеринг с кешированием и ревалидацией каждые 60 секунд
 async function getISRData() {
-  const res = await fetch('https://api.github.com/repos/nodejs/node', {
-    next: { revalidate: 60 } // ISR - ревалидация каждые 60 секунд
-  });
-  return res.json();
+  try {
+    const res = await fetch('https://api.github.com/repos/nodejs/node', {
+      next: { revalidate: 60 }, // ISR - ревалидация каждые 60 секунд
+      headers: { 'User-Agent': 'Next.js SSR Example' }
+    });
+    if (!res.ok) return { name: 'node', stargazers_count: 100000, updated_at: new Date().toISOString(), _isMock: true };
+    return res.json();
+  } catch {
+    return { name: 'node', stargazers_count: 100000, updated_at: new Date().toISOString(), _isMock: true };
+  }
 }
 
 // SSG - статическая генерация с кешированием
 async function getSSGData() {
-  const res = await fetch('https://api.github.com/repos/microsoft/typescript', {
-    cache: 'force-cache' // Static generation
-  });
-  return res.json();
+  try {
+    const res = await fetch('https://api.github.com/repos/microsoft/typescript', {
+      cache: 'force-cache', // Static generation
+      headers: { 'User-Agent': 'Next.js SSR Example' }
+    });
+    if (!res.ok) return { name: 'typescript', stargazers_count: 95000, updated_at: new Date().toISOString(), _isMock: true };
+    return res.json();
+  } catch {
+    return { name: 'typescript', stargazers_count: 95000, updated_at: new Date().toISOString(), _isMock: true };
+  }
 }
 
 export const metadata = {
@@ -48,6 +66,14 @@ export default async function RenderingStrategies() {
           Обновите страницу несколько раз и обратите внимание на разницу в данных
         </p>
       </div>
+
+      {(ssrData._isMock || isrData._isMock || ssgData._isMock) && (
+        <div style={{ background: '#fff3cd', border: '1px solid #ffc107', padding: '1rem', borderRadius: '8px', marginBottom: '2rem' }}>
+          <p style={{ margin: 0, color: '#856404' }}>
+            ⚠️ Используются демо-данные (GitHub API недоступен)
+          </p>
+        </div>
+      )}
 
       <div style={{ display: 'grid', gap: '1.5rem', marginBottom: '2rem' }}>
         {/* SSR Example */}

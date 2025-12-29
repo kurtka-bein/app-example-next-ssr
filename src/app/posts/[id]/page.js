@@ -1,15 +1,32 @@
 // Динамический роут с SSR
 
 async function getPost(id) {
-  const res = await fetch(`https://jsonplaceholder.typicode.com/posts/${id}`, {
-    cache: 'no-store' // SSR при каждом запросе
-  });
+  try {
+    const res = await fetch(`https://jsonplaceholder.typicode.com/posts/${id}`, {
+      cache: 'no-store', // SSR при каждом запросе
+      headers: { 'User-Agent': 'Next.js SSR Example' }
+    });
 
-  if (!res.ok) {
-    throw new Error('Failed to fetch post');
+    if (!res.ok) {
+      return {
+        id,
+        title: `Пост #${id}`,
+        body: 'Это демонстрационный пост для примера SSR в Next.js. Внешний API недоступен, но SSR работает корректно.',
+        userId: 1,
+        _isMock: true
+      };
+    }
+
+    return res.json();
+  } catch {
+    return {
+      id,
+      title: `Пост #${id}`,
+      body: 'Это демонстрационный пост для примера SSR в Next.js. Внешний API недоступен, но SSR работает корректно.',
+      userId: 1,
+      _isMock: true
+    };
   }
-
-  return res.json();
 }
 
 // Генерация метаданных на сервере
@@ -33,6 +50,14 @@ export default async function PostPage({ params }) {
       <div style={{ background: '#f0f0f0', padding: '1rem', borderRadius: '8px', marginBottom: '1rem' }}>
         <p><strong>Время рендера:</strong> {renderTime}</p>
       </div>
+
+      {post._isMock && (
+        <div style={{ background: '#fff3cd', border: '1px solid #ffc107', padding: '1rem', borderRadius: '8px', marginBottom: '1rem' }}>
+          <p style={{ margin: 0, color: '#856404' }}>
+            ⚠️ Используются демо-данные (внешний API недоступен)
+          </p>
+        </div>
+      )}
 
       <article style={{ background: '#fff', border: '1px solid #ddd', padding: '1.5rem', borderRadius: '8px' }}>
         <h2 style={{ marginTop: 0 }}>{post.title}</h2>

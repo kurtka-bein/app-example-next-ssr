@@ -1,16 +1,43 @@
 // Этот компонент рендерится на сервере при каждом запросе (SSR)
 
 async function getData() {
-  // Отключаем кеширование для SSR при каждом запросе
-  const res = await fetch('https://api.github.com/repos/vercel/next.js', {
-    cache: 'no-store' // SSR - рендерим при каждом запросе
-  });
+  try {
+    // Отключаем кеширование для SSR при каждом запросе
+    const res = await fetch('https://api.github.com/repos/vercel/next.js', {
+      cache: 'no-store', // SSR - рендерим при каждом запросе
+      headers: {
+        'User-Agent': 'Next.js SSR Example'
+      }
+    });
 
-  if (!res.ok) {
-    throw new Error('Failed to fetch data');
+    if (!res.ok) {
+      console.error('GitHub API error:', res.status, res.statusText);
+      // Возвращаем моковые данные если API недоступен
+      return {
+        name: 'next.js',
+        description: 'The React Framework',
+        stargazers_count: 120000,
+        forks_count: 25000,
+        watchers_count: 120000,
+        updated_at: new Date().toISOString(),
+        _isMock: true
+      };
+    }
+
+    return res.json();
+  } catch (error) {
+    console.error('Fetch error:', error);
+    // Fallback данные
+    return {
+      name: 'next.js',
+      description: 'The React Framework',
+      stargazers_count: 120000,
+      forks_count: 25000,
+      watchers_count: 120000,
+      updated_at: new Date().toISOString(),
+      _isMock: true
+    };
   }
-
-  return res.json();
 }
 
 export const metadata = {
@@ -32,6 +59,14 @@ export default async function SSRExample() {
           Это время генерируется на сервере при каждом запросе
         </p>
       </div>
+
+      {data._isMock && (
+        <div style={{ background: '#fff3cd', border: '1px solid #ffc107', padding: '1rem', borderRadius: '8px', marginBottom: '1rem' }}>
+          <p style={{ margin: 0, color: '#856404' }}>
+            ⚠️ Используются демо-данные (GitHub API недоступен)
+          </p>
+        </div>
+      )}
 
       <h2>Данные из GitHub API (Next.js репозиторий)</h2>
       <div style={{ background: '#fff', border: '1px solid #ddd', padding: '1rem', borderRadius: '8px' }}>
