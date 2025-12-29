@@ -62,7 +62,7 @@ export default async function RenderingStrategies() {
           <div style={{ background: 'white', padding: '1rem', borderRadius: '4px', marginTop: '1rem' }}>
             <strong>Как работает:</strong>
             <ul style={{ margin: '0.5rem 0 0 0', paddingLeft: '1.5rem' }}>
-              <li><code>cache: 'no-store'</code></li>
+              <li><code>cache: &apos;no-store&apos;</code></li>
               <li>Рендеринг при каждом запросе</li>
               <li>Всегда актуальные данные</li>
               <li>Больше нагрузка на сервер</li>
@@ -102,7 +102,7 @@ export default async function RenderingStrategies() {
           <div style={{ background: 'white', padding: '1rem', borderRadius: '4px', marginTop: '1rem' }}>
             <strong>Как работает:</strong>
             <ul style={{ margin: '0.5rem 0 0 0', paddingLeft: '1.5rem' }}>
-              <li><code>cache: 'force-cache'</code></li>
+              <li><code>cache: &apos;force-cache&apos;</code></li>
               <li>Кеширование при билде</li>
               <li>Максимальная производительность</li>
               <li>Требует пересборки для обновления</li>
